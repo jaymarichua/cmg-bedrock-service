@@ -1,0 +1,16 @@
+# Settings shared by Spring Boot tests. Keys are fixtures and grant nothing outside the test JVM.
+cmg:
+  bedrock:
+    mock:
+      latency: 0ms
+    resilience:
+      initial-backoff: 1ms
+      max-backoff: 5ms
+  security:
+    clients:
+      - id: test-analyst
+        api-key: test-analyst-key-0000000001
+        roles: ANALYST
+      - id: test-ops
+        api-key: test-ops-key-000000000000002
+        roles: OPS
