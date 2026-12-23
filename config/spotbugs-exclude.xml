@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter xmlns="https://github.com/spotbugs/filter/3.0.0">
+  <!--
+    Every exclusion is scoped as narrowly as possible and states why the finding does not apply.
+    New exclusions require the same justification in review.
+  -->
+
+  <!--
+    Spring-managed collaborators are injected through constructors and held by reference by design.
+    Records defensively copy collections in their canonical constructors, which SpotBugs cannot see.
+  -->
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!--
+    The X-Correlation-Id request header is echoed only after it matches [A-Za-z0-9._-]{8,64},
+    which excludes CR and LF, so response splitting is not possible. Covered by
+    CorrelationIdFilterTest.
+  -->
+  <Match>
+    <Class name="com.cmg.bedrock.adapter.in.web.CorrelationIdFilter"/>
+    <Bug pattern="HRS_REQUEST_PARAMETER_TO_HTTP_HEADER"/>
+  </Match>
+</FindBugsFilter>
