@@ -1,0 +1,112 @@
+spring:
+  application:
+    name: cmg-bedrock-service
+  jackson:
+    # Strict request binding: unknown properties, type coercion and numeric enums are rejected.
+    deserialization:
+      fail-on-unknown-properties: true
+      fail-on-null-for-primitives: true
+      fail-on-numbers-for-enums: true
+      accept-float-as-int: false
+      fail-on-trailing-tokens: true
+    mapper:
+      allow-coercion-of-scalars: false
+    generator:
+      write-bigdecimal-as-plain: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+    whitelabel:
+      enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,sbom
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when-authorized
+      show-components: when-authorized
+      roles: OPS
+  info:
+    env:
+      enabled: false
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      slo:
+        http.server.requests: 50ms,100ms,250ms,500ms,1s,2500ms,5s,10s,30s
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:ecs}
+    ecs:
+      service:
+        name: ${spring.application.name}
+  level:
+    root: ${LOG_LEVEL:INFO}
+
+springdoc:
+  paths-to-match: /api/**
+  writer-with-order-by-keys: true
+  api-docs:
+    enabled: ${CMG_API_DOCS_ENABLED:true}
+  swagger-ui:
+    enabled: ${CMG_API_DOCS_ENABLED:true}
+    path: /swagger-ui.html
+
+cmg:
+  ai:
+    # When false, a failed model call returns HTTP 503 instead of a rule-based fallback result.
+    fallback-enabled: ${AI_FALLBACK_ENABLED:true}
+    max-output-tokens: ${BEDROCK_MAX_OUTPUT_TOKENS:1024}
+    temperature: ${BEDROCK_TEMPERATURE:0.0}
+  bedrock:
+    # mock (default): no AWS access needed. live: Amazon Bedrock Converse API.
+    mode: ${BEDROCK_MODE:mock}
+    region: ${AWS_REGION:us-east-1}
+    model-id: ${BEDROCK_MODEL_ID:amazon.nova-lite-v1:0}
+    endpoint-override: ${BEDROCK_ENDPOINT_OVERRIDE:}
+    guardrail:
+      id: ${BEDROCK_GUARDRAIL_ID:}
+      version: ${BEDROCK_GUARDRAIL_VERSION:DRAFT}
+    resilience:
+      timeout: ${BEDROCK_TIMEOUT:10s}
+      connect-timeout: ${BEDROCK_CONNECT_TIMEOUT:2s}
+      max-attempts: ${BEDROCK_MAX_ATTEMPTS:3}
+      initial-backoff: ${BEDROCK_INITIAL_BACKOFF:200ms}
+      max-backoff: ${BEDROCK_MAX_BACKOFF:2s}
+      circuit-breaker:
+        failure-rate-threshold: ${BEDROCK_CB_FAILURE_RATE:50}
+        sliding-window-size: ${BEDROCK_CB_WINDOW:20}
+        minimum-calls: ${BEDROCK_CB_MINIMUM_CALLS:10}
+        open-duration: ${BEDROCK_CB_OPEN_DURATION:30s}
+        half-open-calls: ${BEDROCK_CB_HALF_OPEN_CALLS:3}
+    mock:
+      latency: ${BEDROCK_MOCK_LATENCY:25ms}
+      failure-rate: ${BEDROCK_MOCK_FAILURE_RATE:0.0}
+      failure-type: ${BEDROCK_MOCK_FAILURE_TYPE:THROTTLING}
+  security:
+    api-docs-public: ${CMG_API_DOCS_PUBLIC:true}
+    # Keys are injected from the environment. A client with a blank key is disabled, and the
+    # service refuses to start unless at least one ANALYST key is set.
+    clients:
+      - id: analyst
+        api-key: ${CMG_API_KEY:}
+        roles: ANALYST
+      - id: ops
+        api-key: ${CMG_OPS_API_KEY:}
+        roles: OPS
