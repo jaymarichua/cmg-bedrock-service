@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+  <!--
+    Add a suppression only with a CVE or CPE identifier, an expiry or review note, and a
+    justification. Empty by design: the dependency check fails the build on CVSS 7 and above.
+  -->
+</suppressions>
