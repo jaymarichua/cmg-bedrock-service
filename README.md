@@ -107,7 +107,7 @@ curl -s -X POST http://localhost:8080/api/v1/market-events/triage \
 
 A successful response contains `result` and `meta`. `meta.source` is `MODEL` or `FALLBACK`. `meta.guardrails` reports redactions and other interventions. The `X-Correlation-Id` response header matches `meta.correlationId` and the structured logs.
 
-OpenAPI is served at `http://localhost:8080/v3/api-docs` and Swagger UI at `http://localhost:8080/swagger-ui.html`.
+The OpenAPI document is served at `http://localhost:8080/v3/api-docs`. Swagger UI is not bundled: the published `swagger-ui` webjar still includes DOMPurify 3.4.17, which is affected by CVE-2026-144292.
 
 ## Live Bedrock mode
 
@@ -187,6 +187,8 @@ Scrape them from `/actuator/prometheus` with the ops key.
 ```
 
 This runs the JUnit 5 suite, Spotless, SpotBugs with FindSecBugs, and the JaCoCo line and branch thresholds. CI repeats that build, scans dependencies for known vulnerabilities, and builds the container image.
+
+The build stays on Spring Boot 3.5.16 and overrides Tomcat, Log4j, HttpClient 5 and HttpCore 5 to releases that contain published fixes. Spring Framework 6.2.19 and Spring Security 6.5.11 are the latest OSS releases on Maven Central, so the remaining Spring CVEs are recorded in `config/dependency-check-suppressions.xml` with an expiry of 2027-03-31. The service does not use the features those advisories describe.
 
 ## Walkthrough
 

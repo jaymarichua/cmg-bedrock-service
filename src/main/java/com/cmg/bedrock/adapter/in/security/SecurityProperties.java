@@ -13,7 +13,7 @@ import org.springframework.validation.annotation.Validated;
 /**
  * API security settings, bound from {@code cmg.security.*}.
  *
- * @param apiDocsPublic whether the OpenAPI document and Swagger UI are readable without a key
+ * @param apiDocsPublic whether the OpenAPI document is readable without a key
  * @param clients API clients; a client whose key is blank is ignored
  */
 @Validated

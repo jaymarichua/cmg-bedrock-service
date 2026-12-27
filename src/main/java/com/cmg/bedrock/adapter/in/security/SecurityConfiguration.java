@@ -21,8 +21,8 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
  *   <li>{@code /actuator/health} and its probe groups are open so that orchestrators can check
  *       liveness and readiness; component details are shown only to the {@code OPS} role.
  *   <li>Every other actuator endpoint requires the {@code OPS} role.
- *   <li>The OpenAPI document and Swagger UI are open unless {@code cmg.security.api-docs-public} is
- *       {@code false}, in which case any authenticated client may read them.
+ *   <li>The OpenAPI document is open unless {@code cmg.security.api-docs-public} is {@code false},
+ *       in which case any authenticated client may read it.
  *   <li>Anything else is denied.
  * </ul>
  *
@@ -34,9 +34,7 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 @EnableConfigurationProperties(SecurityProperties.class)
 public class SecurityConfiguration {
 
-  private static final String[] API_DOCS_PATHS = {
-    "/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**"
-  };
+  private static final String[] API_DOCS_PATHS = {"/v3/api-docs", "/v3/api-docs/**"};
 
   @Bean
   SecurityFilterChain securityFilterChain(

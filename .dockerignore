@@ -3,6 +3,7 @@
 .idea
 .vscode
 target
+.dependency-check-data
 docs
 *.md
 .env

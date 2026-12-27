@@ -55,15 +55,34 @@ jobs:
           java-version: "21"
           cache: maven
 
+      - name: Cache the dependency-check database
+        uses: actions/cache@v4
+        with:
+          path: .dependency-check-data
+          key: dependency-check-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            dependency-check-${{ runner.os }}-
+
       - name: Scan dependencies for known vulnerabilities
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: >
-          ./mvnw -B -ntp org.owasp:dependency-check-maven:13.1.0:check
-          -DfailBuildOnCVSS=7
-          -Dformats=HTML,JSON
-          -DsuppressionFiles=config/dependency-check-suppressions.xml
-          ${NVD_API_KEY:+-DnvdApiKey=$NVD_API_KEY}
+        run: |
+          args=(
+            -B -ntp org.owasp:dependency-check-maven:13.1.0:check
+            -DfailBuildOnCVSS=7
+            -Dformats=HTML,JSON
+            -DsuppressionFiles=config/dependency-check-suppressions.xml
+            -DdataDirectory=.dependency-check-data
+            -DnvdMaxRetryCount=20
+          )
+          if [ -n "${NVD_API_KEY}" ]; then
+            args+=(-DnvdApiKeyEnvironmentVariable=NVD_API_KEY)
+          else
+            # The public NVD API rate-limits unauthenticated clients. The
+            # dependency-check datafeed is refreshed daily and avoids that limit.
+            args+=(-DnvdDatafeedUrl=https://dependency-check.github.io/DependencyCheck_Builder/nvd_cache/nvdcve-{0}.json.gz)
+          fi
+          ./mvnw "${args[@]}"
 
       - name: Publish the dependency check report
         if: always()

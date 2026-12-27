@@ -174,7 +174,7 @@ class ApiSecurityTest {
   @Test
   void apiDocumentationIsPublicByDefault() throws Exception {
     mockMvc.perform(get("/v3/api-docs")).andExpect(status().isOk());
-    mockMvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
+    expectUnauthenticated(mockMvc.perform(get("/swagger-ui/index.html")));
   }
 
   @Test
