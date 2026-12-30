@@ -27,7 +27,7 @@
     <httpclient5.version>5.6.6</httpclient5.version>
     <httpcore5.version>5.4.4</httpcore5.version>
 
-    <aws-sdk.version>2.61.6</aws-sdk.version>
+    <aws-sdk.version>2.61.7</aws-sdk.version>
     <resilience4j.version>2.4.0</resilience4j.version>
     <springdoc.version>2.10.3</springdoc.version>
     <archunit.version>1.5.1</archunit.version>
