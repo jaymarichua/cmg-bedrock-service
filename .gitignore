@@ -1,0 +1,17 @@
+target/
+.dependency-check-data/
+*.class
+*.log
+
+.env
+.env.*
+!.env.example
+
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+.DS_Store

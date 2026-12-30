@@ -1,0 +1,33 @@
+services:
+  cmg-bedrock-service:
+    build: .
+    image: cmg-bedrock-service:local
+    ports:
+      - "8080:8080"
+    environment:
+      BEDROCK_MODE: ${BEDROCK_MODE:-mock}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      BEDROCK_MODEL_ID: ${BEDROCK_MODEL_ID:-amazon.nova-lite-v1:0}
+      CMG_API_KEY: ${CMG_API_KEY:?Set CMG_API_KEY to a secret of at least 16 characters}
+      CMG_OPS_API_KEY: ${CMG_OPS_API_KEY:-}
+      AI_FALLBACK_ENABLED: ${AI_FALLBACK_ENABLED:-true}
+      BEDROCK_MOCK_LATENCY: ${BEDROCK_MOCK_LATENCY:-25ms}
+      BEDROCK_MOCK_FAILURE_RATE: ${BEDROCK_MOCK_FAILURE_RATE:-0.0}
+      BEDROCK_MOCK_FAILURE_TYPE: ${BEDROCK_MOCK_FAILURE_TYPE:-THROTTLING}
+      LOG_FORMAT: ${LOG_FORMAT:-ecs}
+    # Live mode uses the default AWS credentials chain. Mount a read-only credentials
+    # directory or pass AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY at runtime.
+    # Do not bake credentials into the image.
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 25s
