@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM eclipse-temurin:21-jdk-jammy AS build
+FROM eclipse-temurin:25-jdk-jammy AS build
 # The Maven wrapper verifies the distribution zip. The base image has neither unzip nor
 # sha256sum's usual companions guaranteed, and without unzip the wrapper downloads a tar.gz
 # whose checksum cannot match the pinned zip hash.
@@ -16,7 +16,7 @@ COPY config/ config/
 RUN ./mvnw -B -ntp -DskipTests package \
     && cp target/cmg-bedrock-service-*.jar /workspace/app.jar
 
-FROM eclipse-temurin:21-jre-jammy
+FROM eclipse-temurin:25-jre-jammy
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/* \
